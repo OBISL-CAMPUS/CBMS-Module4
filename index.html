@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBISL Campus | Module 4 Interactive Practicum</title>
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            950: '#030712',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        brand: {
+                            DEFAULT: '#10b981', // Emerald
+                            dark: '#059669',
+                            light: '#34d399',
+                        },
+                        tech: {
+                            DEFAULT: '#06b6d4', // Cyan
+                            dark: '#0891b2',
+                            light: '#22d3ee',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        sinhala: ['"Noto Sans Sinhala"', 'Iskoola Pota', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter and Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Sinhala:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- React & Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Custom scrollbar hiding */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Glassmorphism custom fallback */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Glowing back orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        /* Print styling rules */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                background: white !important;
+                color: black !important;
+                border: none !important;
+            }
+            .glass-panel {
+                background: transparent !important;
+                border: 1px solid #ddd !important;
+                backdrop-filter: none !important;
+                color: black !important;
+            }
+            .text-slate-400, .text-slate-500, .text-slate-300 {
+                color: #333 !important;
+            }
+            .italic {
+                color: #555 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans relative overflow-x-hidden antialiased">
+
+    <!-- Glowing Background Orbs -->
+    <div class="orb w-[400px] h-[400px] bg-brand top-10 left-10"></div>
+    <div class="orb w-[500px] h-[500px] bg-tech bottom-10 right-10"></div>
+    <div class="orb w-[300px] h-[300px] bg-purple-600 top-1/3 left-1/3"></div>
+
+    <!-- React App Root Container -->
+    <div id="root" class="relative z-10 min-h-screen flex flex-col"></div>
+
+    <!-- React Script Entry Point -->
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- PRE-PROGRAMMED HIGH-FIDELITY CASE STUDY MATRIX ---
+        // Provides instant responses for all 20 combinations of Industry + Strategy
+        const localCaseMatrix = {
+            "Sri Lankan Tea Exporting": {
+                "Focused Differentiation": {
+                    title_en: "Ultra-Premium Single Estate Organic Infusions",
+                    title_si: "අති-සුඛෝපභෝගී තනි වතු කාබනික තේ නිෂ්පාදන",
+                    problem_en: "Global commodity bulk tea prices collapsed, squeezing local processor margins due to high unionized estate wages.",
+                    problem_si: "ගෝලීය තේ මිල පහත වැටීම සහ ඉහළ වතු කම්කරු වැටුප් නිසා දේශීය නිෂ්පාදකයින්ගේ ලාභය සීමා වීම.",
+                    approach_en: "Pivoted away from traditional bulk auctions. Invested in hand-rolled, single-origin luxury white teas with certified carbon-neutral packaging.",
+                    approach_si: "තොග වෙන්දේසිවලින් ඉවත් වී, කාබන්-උදාසීන සහතික ලත් ඇසුරුම්වලින් යුත් අතින් සකස් කළ සුඛෝපභෝගී සුදු තේ කෙරෙහි අවධානය යොමු කිරීම.",
+                    result_en: "Achieved 4.5x price premium per kilo in EU boutique markets, successfully securing 35% higher export revenue.",
+                    result_si: "යුරෝපා සංගමයේ වෙළඳපලවලින් කිලෝවකට 4.5 ගුණයක මිලක් ලබා ගනිමින් අපනයන ආදායම 35% කින් ඉහළ නංවා ගැනීම."
+                },
+                "Cost Leadership": {
+                    title_en: "Automated Mechanical CTC High-Yield Processing",
+                    title_si: "ස්වයංක්‍රීය යාන්ත්‍රික CTC ඉහළ අස්වැන්නක් සහිත තේ නිෂ්පාදනය",
+                    problem_en: "Manual plucking costs increased by 40%, rendering traditional low-grown black tea bulk exports uncompetitive against East African markets.",
+                    problem_si: "අතින් තේ දළු නෙලීමේ පිරිවැය 40% කින් ඉහළ යාම හේතුවෙන් අප්‍රිකානු තේ සමඟ මිල තරඟයෙන් පරාජය වීම.",
+                    approach_en: "Deployed mechanized harvester machines and consolidated secondary processing factories with high-speed automated sorting grids.",
+                    approach_si: "යාන්ත්‍රික අස්වනු නෙලීමේ උපකරණ හඳුන්වා දීම සහ අධිවේගී ස්වයංක්‍රීය වර්ගීකරණ පද්ධති සහිත කර්මාන්තශාලා ඒකාබද්ධ කිරීම.",
+                    result_en: "Reduced per-kilogram operating cost by 28% while sustaining high bulk shipment export velocity.",
+                    result_si: "තොග අපනයන වේගය එලෙසම පවත්වා ගනිමින් කිලෝග්‍රෑමෑමයක නිෂ්පාදන වියදම 28% කින් අඩු කර ගැනීම."
+                },
+                "Market Development": {
+                    title_en: "Bypassing Wholesalers to Enter East-Asian RTD Markets",
+                    title_si: "තොග වෙළෙන්දන් මඟහරිමින් නැගෙනහිර ආසියානු සූදානම් කළ පාන (RTD) වෙළඳපලට පිවිසීම",
+                    problem_en: "Traditional Middle-Eastern auction buyers reduced intake, leading to massive warehousing surpluses in Colombo.",
+                    problem_si: "සාම්ප්‍රදායික මැදපෙරදිග ගැනුම්කරුවන් ඇණවුම් සීමා කිරීම නිසා කොළඹ ගබඩාවල අතිරික්ත තොග ගොඩගැසීම.",
+                    approach_en: "Directly entered East-Asian convenience store chains with locally branded Ready-To-Drink (RTD) unsweetened cold iced teas.",
+                    approach_si: "දේශීය සන්නාම සහිත, සීනි රහිත සිසිල් කළ සූදානම් කළ තේ පාන (RTD) සමඟ නැගෙනහිර ආසියානු සුපිරි වෙළඳසැල් ජාල වෙත ඍජුවම පිවිසීම.",
+                    result_en: "Captured a high-margin youth segment, accelerating inventory turnover rates by 55% within 12 months.",
+                    result_si: "තරුණ පාරිභෝගිකයින් ආකර්ෂණය කරගනිමින් මාස 12ක් ඇතුළත තොග අලෙවි වන වේගය 55% කින් වර්ධනය කර ගැනීම."
+                },
+                "Product Diversification": {
+                    title_en: "Tea-Extract Cosmetic Line & Nutraceuticals",
+                    title_si: "තේ සාරය සහිත රූපලාවන්‍ය නිෂ්පාදන සහ පෝෂණීය ඖෂධ",
+                    problem_en: "Oversupply of low-grade off-grades and dust teas led to negative operational margins across single-plantation estates.",
+                    problem_si: "අඩු ප්‍රමිතියෙන් යුත් තේ කුඩු බහුල වීම හේතුවෙන් තනි වතු මට්ටමින් මෙහෙයුම් ලාභය සෘණාත්මක අගයක් ගැනීම.",
+                    approach_en: "Extracted bioactive antioxidants (EGCG) from waste tea leaf dust to launch premium organic skincare serums and herbal supplements.",
+                    approach_si: "තේ දළු අපතේ යන කොටස්වලින් ප්‍රතිඔක්සිකාරක සාරය ලබා ගෙන කාබනික සම සුරැකුම් නිශ්පාදන සහ ඖෂධීය අතිරේක දියත් කිරීම.",
+                    result_en: "Established a completely new non-commodity revenue stream representing 24% of overall group gross profit margins.",
+                    result_si: "මුළු සමූහයේ දළ ලාභයෙන් 24% ක් නියෝජනය කරන සම්පූර්ණයෙන්ම නව, වෙළඳපල මිල උච්චාවචනයන්ගෙන් තොර ආදායම් මාර්ගයක් ස්ථාපිත කිරීම."
+                }
+            },
+            "Apparel & Garment Manufacturing": {
+                "Focused Differentiation": {
+                    title_en: "Smart Wearables & Anti-Microbial Medical Scrub Textiles",
+                    title_si: "ස්මාර්ට් ඇඟලුම් සහ ක්ෂුද්‍ර ජීවී නාශක වෛද්‍ය නිල ඇඳුම්",
+                    problem_en: "Basic fast-fashion assembly orders relocated rapidly to lower-wage destinations like Bangladesh and Ethiopia.",
+                    problem_si: "සාමාන්‍ය විලාසිතා නිෂ්පාදන ඇණවුම් බංග්ලාදේශය සහ ඉතියෝපියාව වැනි අඩු ශ්‍රම පිරිවැයක් සහිත රටවල් වෙත ශීඝ්‍රයෙන් මාරුවීම.",
+                    approach_en: "Pivoted into highly specialized smart textiles, medical-grade protective scrubs, and activewear woven with biosensors.",
+                    approach_si: "ජෛව සංවේදක සහිත විශේෂිත ස්මාර්ට් ඇඟලුම් සහ වෛද්‍ය ශ්‍රේණියේ ආරක්ෂිත ඇඳුම් නිෂ්පාදනය වෙත යොමු වීම.",
+                    result_en: "Locked long-term high-margin institutional hospital contracts, lifting operating margin safely to 19%.",
+                    result_si: "දිගුකාලීන ඉහළ ලාභදායී රෝහල් ඇණවුම් ලබා ගනිමින් මෙහෙයුම් ලාභය 19% ක් දක්වා ආරක්ෂිතව ඉහළ නංවා ගැනීම."
+                },
+                "Cost Leadership": {
+                    title_en: "Zero-Waste Robotic Cutting & Digital Twin Fabric Management",
+                    title_si: "අපතේ යාමකින් තොර රොබෝ කැපුම් පද්ධති සහ ඩිජිටල් රෙදිපිළි කළමනාකරණය",
+                    problem_en: "Severe post-pandemic fabric waste and raw material inflation eroded Sri Lankan apparel manufacturers' competitive margin limits.",
+                    problem_si: "පසුගිය කාලයේ ඇති වූ රෙදිපිළි අපතේ යාම සහ අමුද්‍රව්‍ය මිල ඉහළ යාම නිසා දේශීය ඇඟලුම් ලාභ ආන්තිකය පහත වැටීම.",
+                    approach_en: "Deployed CAD-optimized robotic laser cutters and AI nesting software to maximize yield per fabric roll to near 99.4%.",
+                    approach_si: "රෙදි රෝලක භාවිතය 99.4% දක්වා උපරිම කිරීම සඳහා AI මෘදුකාංග මඟින් ක්‍රියාත්මක වන රොබෝ ලේසර් කැපුම් පද්ධති භාවිත කිරීම.",
+                    result_en: "Saved over $2.1M annually in physical material waste while retaining Tier-1 global retail cost benefits.",
+                    result_si: "රෙදිපිළි අපතේ යාම වැළැක්වීමෙන් වාර්ෂිකව ඇමරිකානු ඩොලර් මිලියන 2.1කට වඩා ඉතිරි කර ගනිමින් මිල තරඟකාරිත්වය රැක ගැනීම."
+                },
+                "Market Development": {
+                    title_en: "Direct-to-Consumer Digital Integration with US/UK Boutiques",
+                    title_si: "ඇමරිකානු සහ බ්‍රිතාන්‍ය වෙළඳසැල් සමඟ සෘජු පාරිභෝගික ඩිජිටල් ඒකාබද්ධතාවය",
+                    problem_en: "Over-reliance on heavy global intermediaries and buying offices squeezed local manufacturer margins to under 4%.",
+                    problem_si: "ගෝලීය අතරමැදියන් මත පමණක් යැපීම හේතුවෙන් දේශීය නිෂ්පාදකයින්ගේ ලාභ ආන්තිකය 4% ට වඩා අඩු මට්ටමකට වැටීම.",
+                    approach_en: "Established automated API fulfillment channels to print-on-demand and ship custom orders directly to Western e-commerce platforms.",
+                    approach_si: "ඇනවුම් ලැබුණු සැනින් Western e-commerce අඩවි වෙත සෘජුවම ඇඟලුම් යැවීම සඳහා ස්වයංක්‍රීය API පද්ධති ස්ථාපිත කිරීම.",
+                    result_en: "Eliminated distributor fees entirely, driving direct operational export growth by 45%.",
+                    result_si: "අතරමැදි ගාස්තු සම්පූර්ණයෙන්ම ඉවත් කරමින් සෘජු අපනයන වර්ධනය 45% කින් ඉහළ නංවා ගැනීම."
+                },
+                "Product Diversification": {
+                    title_en: "Recycled Ocean-Plastic Activewear Line",
+                    title_si: "සාගර ප්ලාස්ටික් ප්‍රතිචක්‍රීකරණයෙන් නිපදවන ක්‍රීඩා ඇඟලුම්",
+                    problem_en: "Western buyers demanded strict environment compliance, threatening to cancel legacy synthetic product allocations.",
+                    problem_si: "බටහිර ගැනුම්කරුවන් පරිසර හිතකාමී ප්‍රමිතීන් දැඩි ලෙස ඉල්ලා සිටීම නිසා සාම්ප්‍රදායික කෘතිම ඇඟලුම් ඇණවුම් අවදානමට ලක්වීම.",
+                    approach_en: "Collaborated with marine cleanups to process ocean PET bottles into certified high-end recycled performance yarn.",
+                    approach_si: "මුහුදු වෙරළ පිරිසිදු කරන කණ්ඩායම් සමඟ එක්ව ප්ලාස්ටික් බෝතල් ප්‍රතිචක්‍රීකරණය කර උසස් තත්වයේ ක්‍රීඩා නූල් නිපදවීම.",
+                    result_en: "Attracted premium green eco-labels, raising global brand equity score and volume by 32%.",
+                    result_si: "පරිසර හිතකාමී හරිත ලේබල ලබා ගනිමින් ගෝලීය සන්නාම වටිනාකම සහ ඇණවුම් පරිමාව 32% කින් වැඩි කර ගැනීම."
+                }
+            },
+            "SME Microfinance & FinTech": {
+                "Focused Differentiation": {
+                    title_en: "Collateral-Free Biometric Dynamic Credit Scoring",
+                    title_si: "ඇපකර රහිත ජෛවමිතික ගතික ණය ඇගයීම් ක්‍රමවේදය",
+                    problem_en: "Rural micro-entrepreneurs locked out of funding because they lack formal land registries or credit history records.",
+                    problem_si: "නිසි ඇපකර හෝ ණය ඉතිහාසයක් නොමැතිකම නිසා ග්‍රාමීය ක්ෂුද්‍ර ව්‍යවසායකයින්ට බැංකු ණය ලබා ගැනීමට නොහැකි වීම.",
+                    approach_en: "Designed a mobile-first app analyzing alternative data (utility payments, farm yields) via biometric signatures.",
+                    approach_si: "ජෛවමිතික දත්ත සහ විකල්ප දත්ත (විදුලි බිල්පත් ගෙවීම්, අස්වනු ප්‍රමාණය) විශ්ලේෂණය කරන ජංගම යෙදුමක් හඳුන්වා දීම.",
+                    result_en: "Maintained non-performing loans under an ultra-low 1.8% while processing over 15,000 unbanked clients.",
+                    result_si: "අක්‍රිය ණය ප්‍රමාණය 1.8% ක අතිශය අවම මට්ටමක පවත්වා ගනිමින් බැංකු සේවා නොලද ගනුදෙනුකරුවන් 15,000කට ණය ලබා දීම."
+                },
+                "Cost Leadership": {
+                    title_en: "USSD-Based Automated Ledger Network",
+                    title_si: "USSD තාක්ෂණයෙන් ක්‍රියාත්මක වන ස්වයංක්‍රීය ගිණුම්කරණ ජාලය",
+                    problem_en: "Maintaining physical brick-and-mortar micro-branches in deep remote villages made transactional costs unsustainably high.",
+                    problem_si: "දුරස්ථ ගම්මානවල භෞතික බැංකු ශාඛා පවත්වාගෙන යාමේ මෙහෙයුම් වියදම් දරාගත නොහැකි ලෙස ඉහළ යාම.",
+                    approach_en: "Transitioned entirely to USSD text banking for automatic deposits, ledger updates, and instant algorithm underwriting.",
+                    approach_si: "ණය මුදල් තැන්පත් කිරීම, ගිණුම් යාවත්කාලීන කිරීම් සහ ස්වයංක්‍රීය අනුමැතිය සඳහා සම්පූර්ණයෙන්ම USSD බැංකු පද්ධතියක් භාවිත කිරීම.",
+                    result_en: "Lowered operational customer servicing costs by 72% without requiring smartphones or high-bandwidth internet.",
+                    result_si: "ස්මාර්ට් දුරකථන හෝ අන්තර්ජාලය අවශ්‍ය නොවන පරිදි පාරිභෝගික සේවා මෙහෙයුම් පිරිවැය 72% කින් අඩු කර ගැනීම."
+                },
+                "Market Development": {
+                    title_en: "SME Merchant Payment Terminals in Tier-3 Cities",
+                    title_si: "තෙවන පෙළ නගරවල ක්ෂුද්‍ර ව්‍යාපාර සඳහා QR ගෙවීම් පද්ධති",
+                    problem_en: "Metropolitan financial markets reached saturated, highly competitive conditions, resulting in stagnant user expansion.",
+                    problem_si: "ප්‍රධාන නගරවල මූල්‍ය සේවා සැපයුම උපරිම මට්ටමට පැමිණීම නිසා නව ගනුදෙනුකරුවන් සොයා ගැනීම අපහසු වීම.",
+                    approach_en: "Distributed low-cost offline QR code terminal kits to remote dry-zone weekly fair (pola) vegetable sellers.",
+                    approach_si: "දුරස්ථ ප්‍රදේශවල සතිපතා පවත්වන පොළවල්වල එළවළු වෙළෙන්දන් සඳහා අඩු පිරිවැයක් සහිත නොබැඳි QR කේත ගෙවීම් කට්ටල බෙදා හැරීම.",
+                    result_en: "Onboarded 40,000 micro-merchants within 6 months, unlocking an entirely untapped cash-to-digital ecosystem.",
+                    result_si: "මාස 6ක් ඇතූළත ක්ෂුද්‍ර වෙළඳුන් 40,000ක් එක්කර ගනිමින් මුදල් භාවිතයෙන් තොර ඩිජිටල් ආර්ථිකයක් නිර්මාණය කිරීම."
+                },
+                "Product Diversification": {
+                    title_en: "Micro-Crop Insurance Integrated with Weather Index Data",
+                    title_si: "දේශගුණ දත්ත පදනම් කරගත් ක්ෂුද්‍ර අස්වනු රක්ෂණ ක්‍රමවේදය",
+                    problem_en: "Erratic monsoon failures led to mass loan defaults as smallholder farmers lost entire seasonal harvests.",
+                    problem_si: "දේශගුණික විපර්යාස හේතුවෙන් අස්වනු හානි වීම නිසා ගොවීන් විශාල වශයෙන් ණය පැහැර හැරීමට පෙළඹීම.",
+                    approach_en: "Partnered with global meteorological satellite feeds to issue automated mobile insurance payouts based on local rainfall indices.",
+                    approach_si: "දේශීය වර්ෂාපතන මට්ටම අනුව ස්වයංක්‍රීයව ජංගම දුරකථනය හරහා රක්ෂණ වන්දි ගෙවන දේශගුණ දත්ත පද්ධතියක් නිර්මාණය කිරීම.",
+                    result_en: "Decreased agricultural credit default risk by 60%, offering robust safety nets for vulnerable farmer profiles.",
+                    result_si: "කෘෂිකාර්මික ණය පැහැර හැරීමේ අවදානම 60% කින් අඩු කර ගනිමින් අවදානමට ලක්වූ ගොවීන්ට සුරක්ෂිතතාවයක් සැලසීම."
+                }
+            },
+            "Organic Agriculture & Agri-Tech": {
+                "Focused Differentiation": {
+                    title_en: "Traceable Hydroponics Using Blockchain Ledger",
+                    title_si: "බ්ලොක්චේන් තාක්ෂණය සහිත හයිඩ්‍රොපොනික් වගා පද්ධතිය",
+                    problem_en: "Lack of consumer trust regarding organic labeling claims caused a drop in retail price premiums.",
+                    problem_si: "කාබනික ලේබල්වල විශ්වසනීයත්වය පිළිබඳ පාරිභෝගික සැකය නිසා නිෂ්පාදනවලට ඉහළ මිලක් ලබා ගැනීමට අපහසු වීම.",
+                    approach_en: "Engineered strict closed-loop automated hydroponic bays integrated with direct QR-traceable blockchain origin tracking.",
+                    approach_si: "QR කේතයක් ස්කෑන් කිරීමෙන් වගා කළ ස්ථානය සහ ප්‍රමිතිය ඍජුවම පරීක්ෂා කළ හැකි බ්ලොක්චේන් පද්ධතියක් հඳුන්වා දීම.",
+                    result_en: "Secured high-value contracts with five-star hotel kitchens, boosting unit profit margins by 50%.",
+                    result_si: "තරු පහේ හෝටල් කුස්සි සමඟ ඉහළ වටිනාකමකින් යුත් ගිවිසුම් අත්සන් කරමින් ලාභය 50% කින් ඉහළ නංවා ගැනීම."
+                },
+                "Cost Leadership": {
+                    title_en: "Solar-Powered Automated Drip Irrigation Networks",
+                    title_si: "සූර්ය බලශක්තියෙන් ක්‍රියාත්මක වන ස්වයංක්‍රීය බිංදු ජල සම්පාදන පද්ධතිය",
+                    problem_en: "Rising grid electricity rates and volatile fertilizer costs rendered traditional open-field farming unprofitable.",
+                    problem_si: "විදුලි බිල ඉහළ යාම සහ පොහොර මිල උච්චාවචනය වීම සාම්ප්‍රදායික විවෘත වගාවන් අලාභ ලබන තත්වයට පත් කිරීම.",
+                    approach_en: "Installed gravity-fed drip irrigation grids triggered automatically by IoT soil moisture sensor units.",
+                    approach_si: "පසෙහි තෙතමනය මනින සංවේදක ඒකක මඟින් ස්වයංක්‍රීයව ක්‍රියාත්මක වන සූර්ය බලැති බිංදු ජල සම්පාදන ක්‍රමවේදයක් ස්ථාපිත කිරීම.",
+                    result_en: "Cut overall agricultural water and energy expenditures by 45% and 30% respectively.",
+                    result_si: "වගාවේ ජල වියදම 45% කින් සහ විදුලි වියදම 30% කින් අඩු කර ගැනීමට සමත් වීම."
+                },
+                "Market Development": {
+                    title_en: "B2C Subscription Fresh Produce Boxes to Gated Communities",
+                    title_si: "සුඛෝපභෝගී නිවාස සංකීර්ණ සඳහා සෘජු කාබනික එළවළු ඇසුරුම් සැපයීම",
+                    problem_en: "Traditional middlemen in wholesale vegetable hubs (Dambulla) exacted up to 60% markups on farm gate supply values.",
+                    problem_si: "දඹුල්ල වැනි තොග වෙළඳ මධ්‍යස්ථානවල අතරමැදියන් ගොවි නිෂ්පාදනවලින් 60% කට ආසන්න ලාභයක් ලබා ගැනීම.",
+                    approach_en: "Built a direct smartphone ordering app connecting organic farmers to high-end suburban residential complexes via weekly subscriptions.",
+                    approach_si: "ගොවීන් සහ නාගරික සුඛෝපභෝගී නිවාස සෘජුවම සම්බන්ධ කරන සතිපතා දායකත්ව ජංගම යෙදුමක් නිර්මාණය කිරීම.",
+                    result_en: "Increased direct farm gate revenue by 85% while delivering premium freshness to consumer hubs.",
+                    result_si: "පාරිභෝගිකයින්ට නැවුම් එළවළු සෘජුවම සපයන අතරතුර ගොවීන්ගේ ආදායම 85% කින් ඉහළ නැංවීම."
+                },
+                "Product Diversification": {
+                    title_en: "Dehydrated Superfood Powders (Moringa & Gotukola Extracts)",
+                    title_si: "වියළන ලද සුපිරි ආහාර කුඩු (මුරුංගා සහ ගොටුකොළ සාරය)",
+                    problem_en: "Massive post-harvest losses of fresh green produce occurred during high monsoon seasonal gluts.",
+                    problem_si: "වැසි කාලවලදී ලැබෙන අධික අස්වැන්න නිසා එළවළු සහ කොළ වර්ග විශාල වශයෙන් නරක් වී විනාශ වීම.",
+                    approach_en: "Invested in low-temperature industrial dehydrators to turn fresh leaf surpluses into organic wellness superfood powders.",
+                    approach_si: "අතිරික්ත අස්වැන්න කාබනික සෞඛ්‍ය සම්න්න සුපිරි ආහාර කුඩු බවට පත් කිරීම සඳහා අඩු උෂ්ණත්ව කාර්මික විජලන යන්ත්‍ර භාවිත කිරීම.",
+                    result_en: "Extended shelf life to 18 months, enabling consistent high-value container export opportunities.",
+                    result_si: "නිෂ්පාදනවල කල් තබා ගැනීමේ කාලය මාස 18ක් දක්වා දීර්ඝ කරමින් විදේශ අපනයන අවස්ථා උදා කර ගැනීම."
+                }
+            },
+            "Renewable Power Grid Services": {
+                "Focused Differentiation": {
+                    title_en: "IoT Smart Inverter Grid Syncing for Commercial Factories",
+                    title_si: "කාර්මික කර්මාන්තශාලා සඳහා වන IoT ස්මාර්ට් ඉන්වර්ටර් සමමුහුර්තකරණ පද්ධතිය",
+                    problem_en: "Frequent industrial grid dropouts caused expensive production machinery downtime and backup diesel generator burn rates.",
+                    problem_si: "නිරන්තරයෙන් සිදුවන විදුලි බිඳවැටීම් නිසා කර්මාන්තශාලා යන්ත්‍රෝපකරණ අක්‍රිය වීම සහ ඩීසල් සඳහා අධික පිරිවැයක් දැරීමට සිදුවීම.",
+                    approach_en: "Developed smart cloud-managed battery storage arrays synchronized with real-time factory electricity demand parameters.",
+                    approach_si: "කර්මාන්තශාලාවේ විදුලි අවශ්‍යතාවයට අනුව ස්වයංක්‍රීයව ක්‍රියාත්මක වන බුද්ධිමත් බැටරි ගබඩා පද්ධතියක් නිර්මාණය කිරීම.",
+                    result_en: "Guaranteed uninterrupted 100% clean operations, shielding client production lines from local utility instability.",
+                    result_si: "දේශීය විදුලි බිඳවැටීම්වලින් නිෂ්පාදන ක්‍රියාවලිය සම්පූර්ණයෙන්ම ආරක්ෂා කරමින් 100% ක පිරිසිදු බලශක්ති මෙහෙයුමක් සහතික කිරීම."
+                },
+                "Cost Leadership": {
+                    title_en: "Bifacial High-Density Solar Farms with AI Tracker Units",
+                    title_si: "AI ලුහුබැඳීමේ ඒකක සහිත ද්විපාර්ශ්වික සූර්ය බලශක්ති උද්‍යාන",
+                    problem_en: "High land lease rates across Sri Lanka made traditional single-sided photovoltaic solar farms financially unviable.",
+                    problem_si: "ඉඩම් කුලී පිරිවැය ඉහළ යාම හේතුවෙන් සාම්ප්‍රදායික සූර්ය බලශක්ති ව්‍යාපෘති සඳහා අධික පිරිවැයක් දැරීමට සිදුවීම.",
+                    approach_en: "Deployed advanced double-sided panels combined with AI trackers that rotate panels toward optimum light reflection configurations.",
+                    approach_si: "උපරිම ආලෝකය ලබා ගැනීම සඳහා සූර්යයා දෙසට ස්වයංක්‍රීයව හැරෙන AI ලුහුබැඳීම් සහිත දෙපැත්තෙන්ම ක්‍රියාත්මක වන සූර්ය පැනල භාවිත කිරීම.",
+                    result_en: "Boosted energy generation output by 35% per acre, minimizing capital amortizing periods significantly.",
+                    result_si: "අක්කරයකින් නිපදවන විදුලි ධාරිතාව 35% කින් වැඩි කර ගනිමින් මූලික ආයෝජනය පියවා ගැනීමේ කාලය අඩු කර ගැනීම."
+                },
+                "Market Development": {
+                    title_en: "Pre-Paid Rural Off-Grid Solar Micro-Utility Hubs",
+                    title_si: "ග්‍රාමීය ප්‍රදේශ සඳහා පෙරගෙවුම් සූර්ය බලශක්ති ක්ෂුද්‍ර පද්ධති",
+                    problem_en: "National power grid extensions into mountainous off-grid plantation enclaves required impossible capital cost targets.",
+                    problem_si: "කඳුකර ප්‍රදේශවල දුරස්ථ තේ වතු ආශ්‍රිත ජනාවාස වෙත ප්‍රධාන විදුලි රැහැන් ඇදීමේ අධික පිරිවැය දරාගත නොහැකි වීම.",
+                    approach_en: "Installed localized solar micro-grids coupled with pay-as-you-go SMS credit activation systems for small households.",
+                    approach_si: "ජංගම දුරකථන පෙරගෙවුම් පද්ධති මඟින් සක්‍රීය වන සූර්ය බලැති කුඩා විදුලි පද්ධති (Micro-grids) ස්ථාපිත කිරීම.",
+                    result_en: "Supplied clean electricity to over 8,000 homes, establishing steady predictable subscription revenues.",
+                    result_si: "නිවාස 8,000කට වැඩි ප්‍රමාණයකට විදුලිය සපයමින් ස්ථාවර පෙරගෙවුම් දායකත්ව ආදායම් මාර්ගයක් නිර්මාණය කර ගැනීම."
+                },
+                "Product Diversification": {
+                    title_en: "Solar EV Charging Network Powered directly by Solar Canopy",
+                    title_si: "සූර්ය බලශක්තියෙන් සෘජුවම ක්‍රියාත්මක වන විදුලි වාහන ආරෝපණ ජාලය",
+                    problem_en: "Fossil fuel shortages and import restrictions crippled transport systems, threatening supply chain deliveries.",
+                    problem_si: "පසුගිය කාලයේ ඇති වූ ඉන්ධන හිඟය සහ ආනයන සීමා කිරීම් ප්‍රවාහන හා සැපයුම් දාමයන් සම්පූර්ණයෙන්ම අඩපණ කිරීම.",
+                    approach_en: "Constructed solar-shaded canopy stations to charge company commercial delivery electric fleets with zero grid reliance.",
+                    approach_si: "ප්‍රධාන විදුලි පද්ධතිය මත රඳා නොපවතින පරිදි, ආයතනික විදුලි වාහන ආරෝපණය කිරීම සඳහා සූර්ය බලැති ආරෝපණ මධ්‍යස්ථාන ඉදි කිරීම.",
+                    result_en: "Lowered internal cargo logistics costs to practically zero, fully securing transport resilience against crisis.",
+                    result_si: "අභ්‍යන්තර ප්‍රවාහන පිරිවැය සම්පූර්ණයෙන්ම පාහේ අවම කර ගනිමින් ඉන්ධන අර්බුද හමුවේ වුවද ප්‍රවාහනය අඛණ්ඩව පවත්වා ගැනීම."
+                }
+            }
+        };
+
+        // --- PRE-PROGRAMMED DISCUSSION COACH MATRIX ---
+        // Provides instant facilitation guides for all 5 breakout room topics
+        const localFacilitatorMatrix = {
+            1: {
+                hook1_en: "If a competitor retrains front-line workers in 2 weeks while you take 6 months, can technology balance the delay?",
+                hook1_si: "තරඟකරුවෙකු සති 2කින් සේවකයින් පුහුණු කරන විට ඔබ මාස 6ක් ගතහොත්, තාක්ෂණය මඟින් පමණක් එම ප්‍රමාදය පියවිය හැකිද?",
+                hook2_en: "Should HR be treated as a strategic investment driver or a support cost center during high inflation?",
+                hook2_si: "උද්ධමනය පවතින කාලයකදී මානව සම්පත් යනු උපායමාර්ගික ආයෝජනයක්ද නැතහොත් වියදම් කේන්ද්‍රස්ථානයක්ද?",
+                takeaway_en: "Technology is only a strategic accelerator; human capability remains the primary deployment constraint.",
+                takeaway_si: "තාක්ෂණය යනු උපායමාර්ගික මෙවලමක් පමණි; එය සාර්ථකව ක්‍රියාත්මක කරන්නේ මානව හැකියාවන් මඟිනි."
+            },
+            2: {
+                hook1_en: "In what situations is entering a price war actually logical? Is it ever a sound defensive strategy?",
+                hook1_si: "මිල යුද්ධයකට අවතීර්ණ වීම සැබවින්ම තර්කානුකූල වන්නේ කුමන අවස්ථාවලදීද? එය හොඳ ආරක්ෂක උපක්‍රමයක් විය හැකිද?",
+                hook2_en: "How does cost-cutting affect premium customer relationships? Does it dilute perceived value?",
+                hook2_si: "පිරිවැය අඩු කිරීමට යාමෙන් උසස් පාරිභෝගික සබඳතා බිඳ වැටේද? එය සන්නාමයේ වටිනාකම බාල කරයිද?",
+                takeaway_en: "Cost-matching is a race to the bottom unless supported by proprietary structurally lower operational mechanisms.",
+                takeaway_si: "සුවිශේෂී පිරිවැය අවම කිරීමේ තාක්ෂණයක් නොමැතිව මිල අඩු කිරීමට යාම සමස්ත ව්‍යාපාරයම විනාශයට ඇද දැමීමකි."
+            },
+            3: {
+                hook1_en: "Does market research accurately reflect niche customer behavior in highly volatile developing markets?",
+                hook1_si: "ඉතා වේගයෙන් වෙනස් වන වෙළඳපලක, සාම්ප්‍රදායික වෙළඳපල සමීක්ෂණ මඟින් සැබෑ පාරිභෝගික අවශ්‍යතා හඳුනාගත හැකිද?",
+                hook2_en: "Can focused differentiation survive if a massive competitor decides to copy your niche product?",
+                hook2_si: "මහා පරිමාණ තරඟකරුවෙකු ඔබගේ විශේෂිත නිෂ්පාදනය අනුකරණය කළහොත්, එම වෙළඳපල රැක ගත හැක්කේ කෙසේද?",
+                takeaway_en: "Focused differentiation demands persistent innovation cycle speeds to outrun mimicry by larger, low-cost firms.",
+                takeaway_si: "විශේෂිත ප්‍රභේදනයක් රැක ගැනීමට නම්, විශාල සමාගම්වල අනුකරණයන් අභිබවා යා හැකි පරිදි අඛණ්ඩ නවෝත්පාදනයන් සිදු කළ යුතුය."
+            },
+            4: {
+                hook1_en: "If customer acquisition cost (CAC) rises by 50% but loyalty increases, is the business healthier?",
+                hook1_si: "පාරිභෝගිකයෙකු ලබා ගැනීමේ පිරිවැය (CAC) 50% කින් වැඩි වුවද ඔවුන්ගේ පක්ෂපාතීත්වය වැඩි වුවහොත්, ව්‍යාපාරය සාර්ථකද?",
+                hook2_en: "At what point does excessive automation hurt customer lifetime value (CLV) due to loss of human touch?",
+                hook2_si: "අධික ලෙස පද්ධති ස්වයංක්‍රීය කිරීමට යාමෙන් පාරිභෝගිකයා සමඟ ඇති සබඳතාව ගිලිහී ගොස් CLV අගය අඩු විය හැකිද?",
+                takeaway_en: "The CLV/CAC metric is a composite health score; isolated tracking of acquisition volume without retention rate is fatal.",
+                takeaway_si: "CLV/CAC යනු ව්‍යාපාරයේ සමස්ත නිරෝගීභාවයයි; රඳවා ගැනීම නොසලකා හැර සේවාදායකයින් එකතු කිරීම පමණක් ප්‍රමාණවත් නොවේ."
+            },
+            5: {
+                hook1_en: "Can a decentralized structure successfully execute a highly regulated national compliance program?",
+                hook1_si: "දැඩි රාජ්‍ය නීති රීතිවලට අනුකූල විය යුතු ව්‍යාපාර පරිසරයක විමධ්‍යගත ආයතනික ආකෘතියක් සාර්ථක විය හැකිද?",
+                hook2_en: "How does a top-down executive command maintain speed when critical field parameters change hourly?",
+                hook2_si: "පිටත පරිසරය නිතර වෙනස් වන විට, ඉහළ සිට පහළට සිදුවන නියෝග මඟින් තීරණ ගැනීමේ වේගය පවත්වා ගන්නේ කෙසේද?",
+                takeaway_en: "Strategic choice must dictate structure; centralization fits predictability, while decentralization fits volatile complexity.",
+                takeaway_si: "ව්‍යුහය තීරණය කළ යුත්තේ උපායමාර්ගය අනුවයි; මධ්‍යගත ක්‍රමවේදය ස්ථාවර පරිසරයකටත්, විමධ්‍යගත ක්‍රමය සංකීර්ණ පරිසරයකටත් ගැලපේ."
+            }
+        };
+
+        // --- CUSTOM INLINE SVG ICON COMPONENTS ---
+        const IconCase = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+        );
+
+        const IconDeepDive = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+        );
+
+        const IconScenario = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2h0a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+        );
+
+        const IconLab = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 00-2 2zM9 9h6v6H9V9z" />
+            </svg>
+        );
+
+        const IconSim1 = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+        );
+
+        const IconSim2 = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+        );
+
+        const IconSim3 = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18" />
+            </svg>
+        );
+
+        const IconBreakout = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+        );
+
+        const IconExport = () => (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+        );
+
+        const IconSparkle = () => (
+            <svg className="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z" />
+            </svg>
+        );
+
+        function App() {
+            // State: Dynamic Tabs (0-7)
+            const [activeTab, setActiveTab] = useState(0);
+            
+            // State: Bilingual View Mode ('dual', 'en', 'si') - Dual by default
+            const [langMode, setLangMode] = useState('dual');
+
+            // --- STATE FOR INTERACTIVE DIAGNOSTIC LAB ---
+            const [shares, setShares] = useState([45, 25, 20, 10]);
+            const [clv, setClv] = useState(2500);
+            const [cac, setCac] = useState(600);
+
+            // Simulation structures
+            const [architecture, setArchitecture] = useState('centralized');
+            const [simulating, setSimulating] = useState(false);
+            const [cascadeTier, setCascadeTier] = useState('corporate');
+            const [workflow, setWorkflow] = useState('linear');
+            const [roomStatus, setRoomStatus] = useState(Array(5).fill(false));
+
+            // --- INBUILT LOOKUP SCENARIOS ---
+            const [caseIndustry, setCaseIndustry] = useState("Sri Lankan Tea Exporting");
+            const [caseStrategy, setCaseStrategy] = useState("Focused Differentiation");
+            const [generatingCase, setGeneratingCase] = useState(false);
+            
+            // Current Case Data representing Tab 0 output
+            const [caseData, setCaseData] = useState({
+                title_en: "Case Insight: Premium Organic Tea Pivot",
+                title_si: "සිද්ධි විශ්ලේෂණය: කාබනික තේ අපනයන ක්‍රමෝපායික හැරවුම",
+                problem_en: "Global commodity bulk tea prices collapsed, squeezing local processor margins due to high unionized estate wages.",
+                problem_si: "ගෝලීය තේ මිල පහත වැටීම සහ ඉහළ වතු කම්කරු වැටුප් නිසා දේශීය නිෂ්පාදකයින්ගේ ලාභය සීමා වීම.",
+                approach_en: "Pivoted away from traditional bulk auctions. Invested in hand-rolled, single-origin luxury white teas with certified carbon-neutral packaging.",
+                approach_si: "තොග වෙන්දේසිවලින් ඉවත් වී, කාබන්-උදාසීන සහතික ලත් ඇසුරුම්වලින් යුත් අතින් සකස් කළ සුඛෝපභෝගී සුදු තේ කෙරෙහි අවධානය යොමු කිරීම.",
+                result_en: "Achieved 4.5x price premium per kilo in EU boutique markets, successfully securing 35% higher export revenue.",
+                result_si: "යුරෝපා සංගමයේ වෙළඳපලවලින් කිලෝවකට 4.5 ගුණයක මිලක් ලබා ගනිමින් අපනයන ආදායම 35% කින් ඉහළ නංවා ගැනීම."
+            });
+
+            const [facilitatorRoomId, setFacilitatorRoomId] = useState(null);
+            const [generatingFacilitator, setGeneratingFacilitator] = useState(false);
+            const [facilitatorNotes, setFacilitatorNotes] = useState(null);
+
+            // AUTOMATIC UPDATER EFFECT FOR COMPACT TAB 0
+            // Triggers a lightning-fast, premium simulated calculation whenever options change
+            useEffect(() => {
+                setGeneratingCase(true);
+                const timer = setTimeout(() => {
+                    const resolvedCase = localCaseMatrix[caseIndustry]?.[caseStrategy];
+                    if (resolvedCase) {
+                        setCaseData(resolvedCase);
+                    }
+                    setGeneratingCase(false);
+                }, 250); // Snappy 250ms feedback loader
+                return () => clearTimeout(timer);
+            }, [caseIndustry, caseStrategy]);
+
+            // General simulated action loader
+            const triggerSimulationLoad = (actionFn) => {
+                setSimulating(true);
+                setTimeout(() => {
+                    actionFn();
+                    setSimulating(false);
+                }, 600);
+            };
+
+            const handlePrint = () => {
+                window.print();
+            };
+
+            const calculateHHI = () => {
+                const total = shares.reduce((a, b) => a + b, 0);
+                if (total === 0) return 0;
+                const normalized = shares.map(s => (s / total) * 100);
+                return Math.round(normalized.reduce((sum, val) => sum + (val * val), 0));
+            };
+
+            const hhiScore = calculateHHI();
+            const clvCacRatio = (clv / Math.max(1, cac)).toFixed(2);
+
+            const renderLang = (enText, siText) => {
+                if (langMode === 'en') {
+                    return <p className="text-sm text-slate-200">{enText}</p>;
+                }
+                if (langMode === 'si') {
+                    return <p className="text-sm text-brand-light font-sinhala font-medium">{siText}</p>;
+                }
+                return (
+                    <div className="space-y-1">
+                        <p className="text-sm text-slate-200">{enText}</p>
+                        <p className="text-xs text-slate-400 italic font-sinhala">{siText}</p>
+                    </div>
+                );
+            };
+
+            // INBUILT SIMULATION 2: Resolves the selected breakout room automatically
+            const getFacilitatorGuidance = (roomId) => {
+                setGeneratingFacilitator(true);
+                setFacilitatorRoomId(roomId);
+
+                setTimeout(() => {
+                    const resolvedNotes = localFacilitatorMatrix[roomId];
+                    if (resolvedNotes) {
+                        setFacilitatorNotes(resolvedNotes);
+                    }
+                    setGeneratingFacilitator(false);
+                }, 400);
+            };
+
+            const tabMeta = [
+                { id: 0, label: "CASE INSIGHT", icon: <IconCase />, labelSi: "සිද්ධි විශ්ලේෂණය" },
+                { id: 1, label: "DEEP DIVE", icon: <IconDeepDive />, labelSi: "න්‍යායාත්මක හරය" },
+                { id: 2, label: "SCENARIOS", icon: <IconScenario />, labelSi: "සැබෑ සිද්ධි මාලාව" },
+                { id: 3, label: "DIAGNOSTIC LAB", icon: <IconLab />, labelSi: "ගණක විද්‍යාගාරය" },
+                { id: 4, label: "SYS SIM 1", icon: <IconSim1 />, labelSi: "වියුහ සමාකරණය" },
+                { id: 5, label: "SYS SIM 2", icon: <IconSim2 />, labelSi: "සම්ප්‍රේෂණ සමාකරණය" },
+                { id: 6, label: "SYS SIM 3", icon: <IconSim3 />, labelSi: "ක්‍රියාවලි සමාකරණය" },
+                { id: 7, label: "BREAKOUT ROOMS", icon: <IconBreakout />, labelSi: "සාකච්ඡා කුටි" }
+            ];
+
+            return (
+                <div className="flex-grow flex flex-col md:flex-row min-h-screen">
+                    
+                    {/* Fixed Left Sidebar - Command Center Navigation */}
+                    <aside className="no-print w-full md:w-64 glass-panel border-r border-slate-800 flex flex-col shrink-0 justify-between">
+                        <div className="p-5">
+                            <div className="flex items-center space-x-2 mb-6">
+                                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand to-tech flex items-center justify-center font-bold text-slate-950">
+                                    O
+                                </div>
+                                <div>
+                                    <h2 className="text-sm font-bold tracking-wider text-slate-200">OBISL CAMPUS</h2>
+                                    <p className="text-[10px] text-tech-light font-semibold uppercase tracking-widest">Practicum Hub</p>
+                                </div>
+                            </div>
+
+                            <nav className="space-y-1.5">
+                                {tabMeta.map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => {
+                                            setActiveTab(tab.id);
+                                            if (tab.id !== 7) {
+                                                setFacilitatorNotes(null);
+                                                setFacilitatorRoomId(null);
+                                            }
+                                        }}
+                                        className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-all duration-200 ${
+                                            activeTab === tab.id
+                                                ? 'bg-gradient-to-r from-brand/20 to-tech/20 text-brand-light border-l-4 border-brand font-medium'
+                                                : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                                        }`}
+                                    >
+                                        <div className="shrink-0">{tab.icon}</div>
+                                        <div className="truncate">
+                                            <p className="text-xs uppercase font-semibold tracking-wider">{tab.label}</p>
+                                            <p className="text-[10px] font-sinhala text-slate-500 italic truncate">{tab.labelSi}</p>
+                                        </div>
+                                    </button>
+                                ))}
+                            </nav>
+                        </div>
+
+                        {/* Sidebar Footer Controls */}
+                        <div className="p-4 border-t border-slate-800/80 space-y-3">
+                            <button
+                                onClick={handlePrint}
+                                className="w-full flex items-center justify-center space-x-2 py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition text-xs font-semibold uppercase tracking-wider"
+                            >
+                                <IconExport />
+                                <span>Export / Print</span>
+                            </button>
+                            <div className="text-[10px] text-slate-500 text-center font-mono">
+                                OBISL • V1.0 • CBMS/CHRM/CMS
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* Main App Workspace Area */}
+                    <main className="flex-grow flex flex-col min-h-0 relative">
+                        
+                        {/* Top Sticky Header */}
+                        <header className="no-print sticky top-0 z-20 glass-panel border-b border-slate-800 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div>
+                                <span className="text-[10px] bg-brand/10 text-brand-light px-2.5 py-0.5 rounded-full border border-brand/20 font-bold uppercase tracking-wider">
+                                    LIVE • PRACTICUM LAB
+                                </span>
+                                <h1 className="text-lg font-extrabold tracking-tight text-white mt-1">
+                                    Strategic Management & Planning <span className="text-slate-400 font-normal">| Module 4</span>
+                                </h1>
+                            </div>
+
+                            {/* Interactive Language Mode Selector Toggle */}
+                            <div className="flex bg-slate-900 border border-slate-800 p-1 rounded-xl self-end sm:self-auto shrink-0 shadow-lg">
+                                <button
+                                    onClick={() => setLangMode('en')}
+                                    className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                                        langMode === 'en'
+                                            ? 'bg-brand text-slate-950 shadow-md'
+                                            : 'text-slate-400 hover:text-slate-200'
+                                    }`}
+                                >
+                                    EN Only
+                                </button>
+                                <button
+                                    onClick={() => setLangMode('dual')}
+                                    className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                                        langMode === 'dual'
+                                            ? 'bg-gradient-to-r from-brand to-tech text-slate-950 shadow-md'
+                                            : 'text-slate-400 hover:text-slate-200'
+                                    }`}
+                                >
+                                    Dual (සිංහල / EN)
+                                </button>
+                                <button
+                                    onClick={() => setLangMode('si')}
+                                    className={`px-3 py-1 text-xs font-bold font-sinhala rounded-lg transition-all ${
+                                        langMode === 'si'
+                                            ? 'bg-tech text-slate-950 shadow-md'
+                                            : 'text-slate-400 hover:text-slate-200'
+                                    }`}
+                                >
+                                    සිංහල පමණි
+                                </button>
+                            </div>
+                        </header>
+
+                        {/* Content Window */}
+                        <div className="print-container flex-grow p-6 overflow-y-auto relative">
+                            
+                            {/* TAB 0: CASE INSIGHT */}
+                            {activeTab === 0 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    
+                                    {/* Parameter Configurations (Simplest, instant response layout) */}
+                                    <div className="no-print glass-panel p-4 rounded-2xl border border-slate-800 bg-slate-900/40 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-1">
+                                            <label className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Target Local Industry / කර්මාන්තය:</label>
+                                            <select
+                                                value={caseIndustry}
+                                                onChange={(e) => setCaseIndustry(e.target.value)}
+                                                className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 outline-none focus:border-brand cursor-pointer font-medium"
+                                            >
+                                                <option value="Sri Lankan Tea Exporting">Sri Lankan Tea Exporting (තේ අපනයනය)</option>
+                                                <option value="Apparel & Garment Manufacturing">Apparel & Garment Manufacturing (ඇඟලුම් කර්මාන්තය)</option>
+                                                <option value="SME Microfinance & FinTech">SME Microfinance & FinTech (ක්ෂුද්‍ර මූල්‍ය තාක්ෂණය)</option>
+                                                <option value="Organic Agriculture & Agri-Tech">Organic Agriculture & Agri-Tech (කාබනික කෘෂිකර්මාන්තය)</option>
+                                                <option value="Renewable Power Grid Services">Renewable Power Grid Services (පුනර්ජනනීය බලශක්තිය)</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="space-y-1">
+                                            <label className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Strategic Choice / උපාය මාර්ගය:</label>
+                                            <select
+                                                value={caseStrategy}
+                                                onChange={(e) => setCaseStrategy(e.target.value)}
+                                                className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 outline-none focus:border-brand cursor-pointer font-medium"
+                                            >
+                                                <option value="Focused Differentiation">Focused Differentiation (සුවිශේෂී ප්‍රභේදනය)</option>
+                                                <option value="Cost Leadership">Cost Leadership (පිරිවැය නායකත්වය)</option>
+                                                <option value="Market Development">Market Development (වෙළඳපල සංවර්ධනය)</option>
+                                                <option value="Product Diversification">Product Diversification (නිෂ්පාදන විවිධාංගීකරණය)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    {/* Case Heading details */}
+                                    <div className="border-b border-slate-800 pb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                                        <div>
+                                            <h2 className="text-xl font-bold text-white uppercase tracking-wider">{caseData.title_en}</h2>
+                                            <p className="text-xs text-slate-400 font-sinhala italic mt-1">{caseData.title_si}</p>
+                                        </div>
+                                        <span className="text-[9px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded uppercase font-mono font-bold shrink-0">
+                                            Instant Model
+                                        </span>
+                                    </div>
+
+                                    {/* Simulated Case Output Panel with automated loader */}
+                                    <div className="relative min-h-[180px] overflow-hidden">
+                                        {generatingCase && (
+                                            <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center space-y-3">
+                                                <div className="w-8 h-8 rounded-full border-2 border-amber-500 border-t-transparent animate-spin"></div>
+                                                <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">Simulating Pivot Metrics...</span>
+                                            </div>
+                                        )}
+
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                            {/* PROBLEM CARD */}
+                                            <div className="glass-panel p-5 rounded-2xl border-l-4 border-red-500 flex flex-col justify-between">
+                                                <div>
+                                                    <div className="text-xs font-bold text-red-500 uppercase tracking-widest mb-2">01. The Strategic Crisis</div>
+                                                    <div className="mb-4">
+                                                        {renderLang(caseData.problem_en, caseData.problem_si)}
+                                                    </div>
+                                                </div>
+                                                <div className="mt-4 pt-3 border-t border-slate-800/50 flex justify-between items-center text-xs">
+                                                    <span className="text-slate-400">Threat Level / තර්ජනය:</span>
+                                                    <span className="text-red-400 font-bold font-mono text-xs">CRITICAL</span>
+                                                </div>
+                                            </div>
+
+                                            {/* APPROACH CARD */}
+                                            <div className="glass-panel p-5 rounded-2xl border-l-4 border-amber-500 flex flex-col justify-between">
+                                                <div>
+                                                    <div className="text-xs font-bold text-amber-500 uppercase tracking-widest mb-2">02. The Bold Pivot</div>
+                                                    <div className="mb-4">
+                                                        {renderLang(caseData.approach_en, caseData.approach_si)}
+                                                    </div>
+                                                </div>
+                                                <div className="mt-4 pt-3 border-t border-slate-800/50 flex justify-between items-center text-xs">
+                                                    <span className="text-slate-400">Strategy Chosen / ක්‍රමෝපාය:</span>
+                                                    <span className="text-amber-400 font-bold text-xs uppercase">{caseStrategy}</span>
+                                                </div>
+                                            </div>
+
+                                            {/* RESULT CARD */}
+                                            <div className="glass-panel p-5 rounded-2xl border-l-4 border-emerald-500 flex flex-col justify-between">
+                                                <div>
+                                                    <div className="text-xs font-bold text-emerald-500 uppercase tracking-widest mb-2">03. High-Value Outcomes</div>
+                                                    <div className="mb-4">
+                                                        {renderLang(caseData.result_en, caseData.result_si)}
+                                                    </div>
+                                                </div>
+                                                <div className="mt-4 pt-3 border-t border-slate-800/50 flex justify-between items-center text-xs">
+                                                    <span className="text-slate-400">Execution Speed / ප්‍රගතිය:</span>
+                                                    <span className="text-emerald-400 font-bold font-mono text-xs">SECURED</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Key Takeaway Banner */}
+                                    <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex items-start space-x-3">
+                                        <div className="bg-brand/10 text-brand p-2 rounded-lg shrink-0">
+                                            <IconDeepDive />
+                                        </div>
+                                        <div>
+                                            <div className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-0.5">Core Academic Reflection (HR Impact)</div>
+                                            {renderLang(
+                                                "CRITICAL RISK: Success was entirely contingent on intense front-line personnel retraining. Structural strategy fails without corresponding capability upgrades.",
+                                                "තීරණාත්මක අවදානම: මෙම උපායමාර්ගයේ සාර්ථකත්වය මුළුමනින්ම පදනම් වූයේ සේවකයින්ගේ කුසලතා නැවත සංවර්ධනය කිරීම මතය. මානව සම්පත් දියුණු නොකර ව්‍යුහාත්මක සැලසුම් ක්‍රියාත්මක කළ නොහැක."
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* TAB 1: DEEP DIVE ANALYSIS */}
+                            {activeTab === 1 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    <div className="border-b border-slate-800 pb-3">
+                                        <h2 className="text-xl font-bold text-white uppercase tracking-wider">Deep Dive: Core Theoretical Frameworks</h2>
+                                        <p className="text-xs text-slate-400 font-sinhala italic mt-1">න්‍යායාත්මක හරය: පාඩමේ ප්‍රධාන සංකල්ප</p>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        {/* Card 1 */}
+                                        <div className="glass-panel p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                            <div className="md:w-1/3">
+                                                <span className="text-[10px] text-tech font-bold uppercase tracking-widest">Dimension 01</span>
+                                                <h3 className="text-base font-bold text-white mt-1">Strategy vs. Tactics</h3>
+                                                <p className="text-xs text-slate-400 font-sinhala italic mt-0.5">උපායමාර්ගය (Strategy) සහ උපක්‍රම (Tactics)</p>
+                                            </div>
+                                            <div className="md:w-2/3 border-t md:border-t-0 md:border-l border-slate-850 pt-4 md:pt-0 md:pl-6">
+                                                {renderLang(
+                                                    "Strategy defines the long-term competitive direction and vision (e.g., pivoting to B2B). Tactics dictate short-term, specialized operations and resource deployments.",
+                                                    "උපායමාර්ගය යනු දිගුකාලීන තරඟකාරී දිශානතිය සහ දැක්මයි (උදා: B2B වෙත මාරුවීම). උපක්‍රම යනු කෙටිකාලීන ක්‍රියාකාරී පියවරයන් වේ."
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Card 2 */}
+                                        <div className="glass-panel p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                            <div className="md:w-1/3">
+                                                <span className="text-[10px] text-tech font-bold uppercase tracking-widest">Dimension 02</span>
+                                                <h3 className="text-base font-bold text-white mt-1">Porter's Generic Choices</h3>
+                                                <p className="text-xs text-slate-400 font-sinhala italic mt-0.5">පෝටර්ගේ පොදු තරඟකාරී උපායමාර්ග</p>
+                                            </div>
+                                            <div className="md:w-2/3 border-t md:border-t-0 md:border-l border-slate-850 pt-4 md:pt-0 md:pl-6">
+                                                {renderLang(
+                                                    "Firms must choose: Cost Leadership (broad scale/low price), Differentiation (broad uniqueness), or Focused variants targeting a niche with high specific needs.",
+                                                    "ආයතන විසින් තෝරාගත යුතුය: පිරිවැය නායකත්වය (අඩු මිල), ප්‍රභේදනය (සුවිශේෂී බව) හෝ විශේෂිත වෙළඳපල කොටසක් ඉලක්ක කරගත් සීමිත උපායමාර්ග (Focused)."
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Card 3 */}
+                                        <div className="glass-panel p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                            <div className="md:w-1/3">
+                                                <span className="text-[10px] text-tech font-bold uppercase tracking-widest">Dimension 03</span>
+                                                <h3 className="text-base font-bold text-white mt-1">SWOT meets PESTLE</h3>
+                                                <p className="text-xs text-slate-400 font-sinhala italic mt-0.5">පරිසරය (PESTLE) සහ අභ්‍යන්තර ශක්තිය (SWOT)</p>
+                                            </div>
+                                            <div className="md:w-2/3 border-t md:border-t-0 md:border-l border-slate-850 pt-4 md:pt-0 md:pl-6">
+                                                {renderLang(
+                                                    "PESTLE maps the macroeconomic parameters (political, technological, etc.) completely. SWOT translates these external signals to match internal capabilities.",
+                                                    "PESTLE මඟින් ආර්ථික, තාක්ෂණික සහ දේශපාලනික බාහිර පරිසරය නිරූපණය කරයි. SWOT මඟින් එම බාහිර සාධක අභ්‍යන්තර ශක්තීන් සමඟ ගළපයි."
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* TAB 2: SCENARIO SUITE */}
+                            {activeTab === 2 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    <div className="border-b border-slate-800 pb-3">
+                                        <h2 className="text-xl font-bold text-white uppercase tracking-wider">Scenario Suite: Real-World Business Situations</h2>
+                                        <p className="text-xs text-slate-400 font-sinhala italic mt-1">සැබෑ සිද්ධි මාලාව: ව්‍යවහාරික ව්‍යාපාරික අවස්ථා තුනක්</p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        {/* SCENARIO A */}
+                                        <div className="glass-panel p-5 rounded-2xl flex flex-col justify-between border-t-4 border-tech">
+                                            <div>
+                                                <div className="text-[10px] bg-tech/10 text-tech px-2.5 py-0.5 rounded-full inline-block font-mono font-bold mb-3">SCENARIO A • FMCG GROWTH</div>
+                                                <h3 className="text-base font-bold text-slate-100 mb-2">Sri Lankan Tea Expansion</h3>
+                                                {renderLang(
+                                                    "Using Ansoff's Matrix: An organic tea maker targets high-income EU cities. This represents Market Development - exporting an existing product to brand new territories.",
+                                                    "ඇන්සොෆ් අනුකෘතිය: දේශීය කාබනික තේ නිෂ්පාදකයෙකු යුරෝපා සංගමයේ ඉහළ ආදායම් ලබන නගර ඉලක්ක කරයි. මෙය පවතින නිෂ්පාදනයක් නව වෙළඳපලකට හඳුන්වාදීමකි."
+                                                )}
+                                            </div>
+                                            <div className="mt-6 pt-4 border-t border-slate-800/50 text-xs flex justify-between items-center">
+                                                <span className="text-slate-400">Risk Matrix:</span>
+                                                <span className="text-yellow-400 font-semibold">Moderate / මධ්‍යස්ථ</span>
+                                            </div>
+                                        </div>
+
+                                        {/* SCENARIO B */}
+                                        <div className="glass-panel p-5 rounded-2xl flex flex-col justify-between border-t-4 border-brand">
+                                            <div>
+                                                <div className="text-[10px] bg-brand/10 text-brand px-2.5 py-0.5 rounded-full inline-block font-mono font-bold mb-3">SCENARIO B • COST PRESSURE</div>
+                                                <h3 className="text-base font-bold text-slate-100 mb-2">Logistics Hyper-Inflation</h3>
+                                                {renderLang(
+                                                    "A major distributor faces rising fuel taxes. Instead of starting a self-defeating local price war, they build customized route-optimization systems to reduce overall carbon/operating costs.",
+                                                    "ප්‍රවාහන වියදම් ඉහළ යන විට, විනාශකාරී මිල යුද්ධයකට නොගොස්, මාර්ග ප්‍රශස්තකරණ මෘදුකාංග මඟින් මෙහෙයුම් වියදම් අවම කරගැනීම."
+                                                )}
+                                            </div>
+                                            <div className="mt-6 pt-4 border-t border-slate-800/50 text-xs flex justify-between items-center">
+                                                <span className="text-slate-400">Pillars Met:</span>
+                                                <span className="text-brand-light font-semibold">Efficiency / කාර්යක්ෂමතාව</span>
+                                            </div>
+                                        </div>
+
+                                        {/* SCENARIO C */}
+                                        <div className="glass-panel p-5 rounded-2xl flex flex-col justify-between border-t-4 border-purple-500">
+                                            <div>
+                                                <div className="text-[10px] bg-purple-500/10 text-purple-400 px-2.5 py-0.5 rounded-full inline-block font-mono font-bold mb-3">SCENARIO C • NICHE LAUNCH</div>
+                                                <h3 className="text-base font-bold text-slate-100 mb-2">Agri-Tech Platform</h3>
+                                                {renderLang(
+                                                    "An SME deploys an AI crop advisor directly targeting premium organic vegetable farms. Pure Focused Differentiation - tailoring tech exactly to high-margin niches.",
+                                                    "කෘෂි තාක්ෂණික ආයතනයක් කාබනික එළවළු වගාකරුවන් සඳහා විශේෂිත කෘතිම බුද්ධි උපදේශකයෙකු හඳුන්වා දෙයි. මෙය විශේෂිත වෙළඳපලක් උදෙසා කෙරෙන සුවිශේෂී ප්‍රභේදනයකි."
+                                                )}
+                                            </div>
+                                            <div className="mt-6 pt-4 border-t border-slate-800/50 text-xs flex justify-between items-center">
+                                                <span className="text-slate-400">Framework:</span>
+                                                <span className="text-purple-400 font-semibold">Porter's Niche</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* TAB 3: DIAGNOSTIC LAB */}
+                            {activeTab === 3 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    <div className="border-b border-slate-800 pb-3">
+                                        <h2 className="text-xl font-bold text-white uppercase tracking-wider">Diagnostic Lab: Live Strategic Metrics Calculators</h2>
+                                        <p className="text-xs text-slate-400 font-sinhala italic mt-1">ගණක විද්‍යාගාරය: සජීවී උපායමාර්ගික දර්ශක ගණනය කිරීම්</p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        
+                                        {/* CALCULATOR 1: HHI */}
+                                        <div className="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                                            <div>
+                                                <div className="flex justify-between items-start">
+                                                    <h3 className="text-base font-bold text-white">1. Market Concentration (HHI)</h3>
+                                                    <span className="text-xs text-tech-light font-mono bg-tech/10 px-2.5 py-0.5 rounded-md">HHI Index</span>
+                                                </div>
+                                                <div className="mt-2 text-xs text-slate-400">
+                                                    {renderLang(
+                                                        "Adjust market shares of 4 major players to see concentration levels.",
+                                                        "ප්‍රධාන සමාගම් 4ක වෙළඳපල කොටස් වෙනස් කර ඒකාධිකාරී ස්වභාවය නිරීක්ෂණය කරන්න."
+                                                    )}
+                                                </div>
+
+                                                {/* Sliders */}
+                                                <div className="space-y-3 mt-4">
+                                                    {shares.map((share, i) => (
+                                                        <div key={i} className="space-y-1">
+                                                            <div className="flex justify-between text-xs">
+                                                                <span className="text-slate-300 font-medium">Firm {i+1} Share / කොටස:</span>
+                                                                <span className="text-tech-light font-bold font-mono">{share}%</span>
+                                                            </div>
+                                                            <input
+                                                                type="range"
+                                                                min="0"
+                                                                max="100"
+                                                                value={share}
+                                                                onChange={(e) => {
+                                                                    const updated = [...shares];
+                                                                    updated[i] = parseInt(e.target.value) || 0;
+                                                                    setShares(updated);
+                                                                }}
+                                                                className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-tech"
+                                                            />
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Result Box */}
+                                            <div className="pt-4 border-t border-slate-800/80">
+                                                <div className="flex justify-between items-center mb-2">
+                                                    <span className="text-xs text-slate-400">Total Simulated HHI:</span>
+                                                    <span className="text-lg font-mono font-extrabold text-white">{hhiScore}</span>
+                                                </div>
+                                                
+                                                {/* Output Alerts */}
+                                                {hhiScore < 1500 ? (
+                                                    <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-2.5 rounded-lg text-xs font-medium">
+                                                        {renderLang(
+                                                            "Highly Competitive Market (<1500). Fast entry, thin profit margins.",
+                                                            "අධික තරඟකාරී වෙළඳපලක්. පහසු ප්‍රවේශය සහ ලාභ ආන්තිකය අවමයි."
+                                                        )}
+                                                    </div>
+                                                ) : hhiScore <= 2500 ? (
+                                                    <div className="bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 p-2.5 rounded-lg text-xs font-medium">
+                                                        {renderLang(
+                                                            "Moderate Concentration (1500-2500). Moderate entry barriers.",
+                                                            "මධ්‍යස්ථ වෙළඳපල සාන්ද්‍රණය. සාමාන්‍ය බාධක පවතී."
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-2.5 rounded-lg text-xs font-medium">
+                                                        {renderLang(
+                                                            "Highly Concentrated (>2500). Monopolistic features, extreme entry barriers.",
+                                                            "අධික වෙළඳපල සාන්ද්‍රණයක්. ප්‍රවේශ බාධක අතිශය දැඩි වේ."
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* CALCULATOR 2: CLV / CAC */}
+                                        <div className="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                                            <div>
+                                                <div className="flex justify-between items-start">
+                                                    <h3 className="text-base font-bold text-white">2. Strategic Health Ratio (CLV/CAC)</h3>
+                                                    <span className="text-xs text-brand-light font-mono bg-brand/10 px-2.5 py-0.5 rounded-md">LTV Metric</span>
+                                                </div>
+                                                <div className="mt-2 text-xs text-slate-400">
+                                                    {renderLang(
+                                                        "Vary lifetime value against client acquisition costs. Target is > 3.0.",
+                                                        "පාරිභෝගික ආදායම (CLV) සහ අත්පත් කර ගැනීමේ පිරිවැය (CAC) සසඳන්න. ඉලක්කය 3.0 ට වඩා වැඩි වීමයි."
+                                                    )}
+                                                </div>
+
+                                                {/* Sliders */}
+                                                <div className="space-y-4 mt-6">
+                                                    <div className="space-y-1">
+                                                        <div className="flex justify-between text-xs">
+                                                            <span className="text-slate-300 font-medium">Customer Lifetime Value (CLV):</span>
+                                                            <span className="text-brand-light font-bold font-mono">${clv}</span>
+                                                        </div>
+                                                        <input
+                                                            type="range"
+                                                            min="500"
+                                                            max="5000"
+                                                            step="100"
+                                                            value={clv}
+                                                            onChange={(e) => setClv(parseInt(e.target.value))}
+                                                            className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand"
+                                                        />
+                                                    </div>
+
+                                                    <div className="space-y-1">
+                                                        <div className="flex justify-between text-xs">
+                                                            <span className="text-slate-300 font-medium">Acquisition Cost (CAC):</span>
+                                                            <span className="text-red-400 font-bold font-mono">${cac}</span>
+                                                        </div>
+                                                        <input
+                                                            type="range"
+                                                            min="100"
+                                                            max="1500"
+                                                            step="50"
+                                                            value={cac}
+                                                            onChange={(e) => setCac(parseInt(e.target.value))}
+                                                            className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-red-500"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Result Box */}
+                                            <div className="pt-4 border-t border-slate-800/80">
+                                                <div className="flex justify-between items-center mb-2">
+                                                    <span className="text-xs text-slate-400">CLV : CAC Ratio:</span>
+                                                    <span className="text-lg font-mono font-extrabold text-white">{clvCacRatio}x</span>
+                                                </div>
+
+                                                {clvCacRatio >= 3.0 ? (
+                                                    <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-2.5 rounded-lg text-xs font-medium">
+                                                        {renderLang(
+                                                            "HEALTHY & SCALABLE (Ratio >= 3.0). Strong strategic alignment.",
+                                                            "නිරෝගී සහ වර්ධනය කළ හැකි මට්ටමකි. ශක්තිමත් උපායමාර්ගික ගැලපීමක් පවතී."
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-2.5 rounded-lg text-xs font-medium">
+                                                        {renderLang(
+                                                            "RISKY VENTURE (Ratio < 3.0). High marketing spend, low retention.",
+                                                            "අවදානම් සහගත තත්වයකි. ඉහළ අලෙවිකරණ වියදම් සහ පාරිභෝගික රඳවා ගැනීම අවමයි."
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* TAB 4: SYSTEM SIMULATION 1 (Architecture Demo) */}
+                            {activeTab === 4 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    <div className="border-b border-slate-800 pb-3">
+                                        <h2 className="text-xl font-bold text-white uppercase tracking-wider">System Simulation 1: Architectural Alignment</h2>
+                                        <p className="text-xs text-slate-400 font-sinhala italic mt-1">වියුහ සමාකරණය: මධ්‍යගත සහ විමධ්‍යගත ආයතනික ආකෘති</p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        {/* Controls panel */}
+                                        <div className="glass-panel p-5 rounded-2xl space-y-4">
+                                            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Toggle Structure</h3>
+                                            
+                                            <div className="space-y-2">
+                                                <button
+                                                    onClick={() => triggerSimulationLoad(() => setArchitecture('centralized'))}
+                                                    disabled={simulating}
+                                                    className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex justify-between items-center ${
+                                                        architecture === 'centralized'
+                                                            ? 'bg-tech text-slate-950 shadow-md'
+                                                            : 'bg-slate-900 text-slate-400 hover:text-slate-200'
+                                                    }`}
+                                                >
+                                                    <span>Centralized Structure</span>
+                                                    <span className="text-[9px] font-mono opacity-80">Top-Down</span>
+                                                </button>
+                                                
+                                                <button
+                                                    onClick={() => triggerSimulationLoad(() => setArchitecture('decentralized'))}
+                                                    disabled={simulating}
+                                                    className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex justify-between items-center ${
+                                                        architecture === 'decentralized'
+                                                            ? 'bg-brand text-slate-950 shadow-md'
+                                                            : 'bg-slate-900 text-slate-400 hover:text-slate-200'
+                                                    }`}
+                                                >
+                                                    <span>Decentralized Agile</span>
+                                                    <span className="text-[9px] font-mono opacity-80">Swarms</span>
+                                                </button>
+                                            </div>
+
+                                            <div className="border-t border-slate-800 pt-3 text-xs">
+                                                {architecture === 'centralized' ? renderLang(
+                                                    "Optimized for high control, strict compliance, and consistent standardization. Limits speed.",
+                                                    "ඉහළ පාලනයක්, දැඩි අනුකූලතාවයක් සහ නියමිත ප්‍රමිතීන් සඳහා ප්‍රශස්ත වේ. නමුත් තීරණ ගැනීමේ වේගය අඩුයි."
+                                                ) : renderLang(
+                                                    "Optimized for quick local innovation and adaptable execution. Demands skilled self-governance.",
+                                                    "ඉක්මන් නවෝත්පාදන සහ අනුවර්තනය විය හැකි මෙහෙයුම් සඳහා ප්‍රශස්ත වේ. ස්වයං කළමනාකරණ හැකියාව අත්‍යවශ්‍ය වේ."
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Visualizer Panel */}
+                                        <div className="md:col-span-2 glass-panel p-5 rounded-2xl min-h-[250px] flex flex-col justify-between relative overflow-hidden">
+                                            
+                                            {/* Simulated loading state overlay */}
+                                            {simulating && (
+                                                <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center space-y-2">
+                                                    <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin"></div>
+                                                    <span className="text-xs text-brand font-mono tracking-widest uppercase">Processing Alignment...</span>
+                                                </div>
+                                            )}
+
+                                            <div>
+                                                <div className="flex justify-between items-center mb-4">
+                                                    <span className="text-[10px] font-mono text-slate-500 uppercase">Live CSS Visualizer / සජීවී දර්ශකය</span>
+                                                    <span className="text-[10px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded font-mono uppercase">{architecture}</span>
+                                                </div>
+
+                                                {/* Tree / Grid Node Graph Simulated with CSS Flexbox */}
+                                                <div className="py-8 flex flex-col items-center justify-center min-h-[160px] space-y-6">
+                                                    {architecture === 'centralized' ? (
+                                                        <div className="flex flex-col items-center space-y-4 w-full">
+                                                            {/* Headquarters Node */}
+                                                            <div className="w-10 h-10 rounded-full bg-tech text-slate-950 flex items-center justify-center font-bold text-xs ring-4 ring-tech/20 shadow-lg">HQ</div>
+                                                            
+                                                            {/* Connector Lines */}
+                                                            <div className="w-0.5 h-6 bg-slate-800"></div>
+                                                            
+                                                            {/* Division Nodes */}
+                                                            <div className="flex justify-around w-full max-w-xs">
+                                                                <div className="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-bold">D1</div>
+                                                                <div className="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-bold">D2</div>
+                                                                <div className="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-bold">D3</div>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="flex flex-wrap gap-4 items-center justify-center w-full max-w-sm">
+                                                            {/* Self-contained circular cluster nodes representing swarms */}
+                                                            <div className="w-12 h-12 rounded-xl bg-brand/10 border-2 border-brand/40 text-brand-light flex flex-col items-center justify-center text-[9px] font-bold p-1">
+                                                                <span>SWARM</span>
+                                                                <span className="opacity-70">Sales</span>
+                                                            </div>
+                                                            <div className="w-12 h-12 rounded-xl bg-brand/10 border-2 border-brand/40 text-brand-light flex flex-col items-center justify-center text-[9px] font-bold p-1">
+                                                                <span>SWARM</span>
+                                                                <span className="opacity-70">Dev</span>
+                                                            </div>
+                                                            <div className="w-12 h-12 rounded-xl bg-brand/10 border-2 border-brand/40 text-brand-light flex flex-col items-center justify-center text-[9px] font-bold p-1">
+                                                                <span>SWARM</span>
+                                                                <span className="opacity-70">Ops</span>
+                                                            </div>
+                                                            <div className="w-12 h-12 rounded-xl bg-brand/10 border-2 border-brand/40 text-brand-light flex flex-col items-center justify-center text-[9px] font-bold p-1">
+                                                                <span>SWARM</span>
+                                                                <span className="opacity-70">HR</span>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="text-[10px] text-slate-500 font-mono text-center">
+                                                *Notice the flow of directives: One command vs peer cluster communication.
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* TAB 5: SYSTEM SIMULATION 2 (The Cascade) */}
+                            {activeTab === 5 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    <div className="border-b border-slate-800 pb-3">
+                                        <h2 className="text-xl font-bold text-white uppercase tracking-wider">System Simulation 2: Strategic Cascade Visualizer</h2>
+                                        <p className="text-xs text-slate-400 font-sinhala italic mt-1">සම්ප්‍රේෂණ සමාකරණය: ඉහළ මට්ටමේ සිට පහළ මෙහෙයුම් දක්වා ඉලක්ක ගලායාම</p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                                        {/* Steps Selector Buttons (Left side) */}
+                                        <div className="md:col-span-4 space-y-2">
+                                            <button
+                                                onClick={() => setCascadeTier('corporate')}
+                                                className={`w-full text-left p-3.5 rounded-xl border transition-all ${
+                                                    cascadeTier === 'corporate'
+                                                        ? 'bg-tech/10 border-tech text-white shadow'
+                                                        : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-300'
+                                                }`}
+                                            >
+                                                <div className="text-[9px] font-mono uppercase tracking-widest opacity-80">Tier 1</div>
+                                                <div className="font-bold text-xs">Corporate Objectives</div>
+                                                <p className="text-[10px] font-sinhala italic text-slate-500">සංගත මට්ටමේ අරමුණු</p>
+                                            </button>
+
+                                            <button
+                                                onClick={() => setCascadeTier('business')}
+                                                className={`w-full text-left p-3.5 rounded-xl border transition-all ${
+                                                    cascadeTier === 'business'
+                                                        ? 'bg-brand/10 border-brand text-white shadow'
+                                                        : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-300'
+                                                }`}
+                                            >
+                                                <div className="text-[9px] font-mono uppercase tracking-widest opacity-80">Tier 2</div>
+                                                <div className="font-bold text-xs">Business-Unit Strategy</div>
+                                                <p className="text-[10px] font-sinhala italic text-slate-500">ව්‍යාපාරික ඒකක උපායමාර්ග</p>
+                                            </button>
+
+                                            <button
+                                                onClick={() => setCascadeTier('operational')}
+                                                className={`w-full text-left p-3.5 rounded-xl border transition-all ${
+                                                    cascadeTier === 'operational'
+                                                        ? 'bg-purple-500/10 border-purple-500 text-white shadow'
+                                                        : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-300'
+                                                }`}
+                                            >
+                                                <div className="text-[9px] font-mono uppercase tracking-widest opacity-80">Tier 3</div>
+                                                <div className="font-bold text-xs">Operational Metrics</div>
+                                                <p className="text-[10px] font-sinhala italic text-slate-500">මෙහෙයුම් මට්ටමේ දර්ශක</p>
+                                            </button>
+                                        </div>
+
+                                        {/* Cascade details & dynamic display (Right side) */}
+                                        <div className="md:col-span-8 glass-panel p-6 rounded-2xl flex flex-col justify-between space-y-6">
+                                            <div>
+                                                <h3 className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-3">Cascade Flow Action Analysis:</h3>
+
+                                                {cascadeTier === 'corporate' && (
+                                                    <div className="space-y-4">
+                                                        <h4 className="text-base font-bold text-tech-light">Vision: Maximum B2B Scalability</h4>
+                                                        {renderLang(
+                                                            "Corporate level defines the destination: transitioning capital away from low-margin consumer stores into higher-margin business service agreements.",
+                                                            "සංගත මට්ටමින් ඉලක්කය තීරණය කරයි: අඩු ලාභ ලබන සිල්ලර වෙළඳසැල් ඉවත් කර ඉහළ ලාභදායී ආයතනික ගනුදෙනු (B2B) වෙත ප්‍රාග්ධනය යෙදවීම."
+                                                        )}
+                                                        <div className="grid grid-cols-2 gap-4 pt-2">
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[10px] text-slate-400 uppercase font-mono">Target Return on Equity</span>
+                                                                <p className="text-lg font-bold font-mono text-white">22%</p>
+                                                            </div>
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[10px] text-slate-400 uppercase font-mono">Focus Market Share</span>
+                                                                <p className="text-lg font-bold font-mono text-white">Top 2 Players</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {cascadeTier === 'business' && (
+                                                    <div className="space-y-4">
+                                                        <h4 className="text-base font-bold text-brand-light">Strategy: Focused Differentiation</h4>
+                                                        {renderLang(
+                                                            "Translating the ROE vision into a distinct Porter's model: Crafting unique features for business clients rather than discounting.",
+                                                            "සංගත අරමුණු ක්‍රියාවට නැංවීම: සේවා මිල අඩු කරනවා වෙනුවට ආයතනික පාරිභෝගිකයින් සඳහා සුවිශේෂී විශේෂාංග නිර්මාණය කිරීම."
+                                                        )}
+                                                        <div className="grid grid-cols-2 gap-4 pt-2">
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[10px] text-slate-400 uppercase font-mono">Unique SLA Feature Rate</span>
+                                                                <p className="text-lg font-bold font-mono text-white">99.9% Up-time</p>
+                                                            </div>
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[10px] text-slate-400 uppercase font-mono">Pricing Strategy</span>
+                                                                <p className="text-lg font-bold font-mono text-white">Value Premium</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {cascadeTier === 'operational' && (
+                                                    <div className="space-y-4">
+                                                        <h4 className="text-base font-bold text-purple-400">Execution: Daily KPIs & Staff Actions</h4>
+                                                        {renderLang(
+                                                            "Front-line implementation: Staff call-rates, prompt system up-time, and regional acquisition tracking.",
+                                                            "දෛනික ක්‍රියාකාරී දර්ශක: සේවකයින්ගේ ඇමතුම් වාර ගණන, පද්ධතිය සක්‍රීයව පවතින කාලය සහ නව ගිණුම් ලබා ගැනීම."
+                                                        )}
+                                                        <div className="grid grid-cols-2 gap-4 pt-2">
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[10px] text-slate-400 uppercase font-mono">Acquisition Rate</span>
+                                                                <p className="text-lg font-bold font-mono text-white">65% Target</p>
+                                                            </div>
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[10px] text-slate-400 uppercase font-mono">Daily Retraining Commitment</span>
+                                                                <p className="text-lg font-bold font-mono text-white">1.5 hrs/staff</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                            </div>
+
+                                            <div className="bg-slate-900/40 p-3 rounded-xl border border-slate-850 text-[11px] flex justify-between items-center text-slate-400">
+                                                <span>Active Cascade Path:</span>
+                                                <span className="text-tech font-bold uppercase tracking-widest font-mono">Ready & aligned</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* TAB 6: SYSTEM SIMULATION 3 (Workflow Sim) */}
+                            {activeTab === 6 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    <div className="border-b border-slate-800 pb-3">
+                                        <h2 className="text-xl font-bold text-white uppercase tracking-wider">System Simulation 3: Workflow Methodologies</h2>
+                                        <p className="text-xs text-slate-400 font-sinhala italic mt-1">ක්‍රියාවලි සමාකරණය: රේඛීය (Linear) සහ චක්‍රීය (Circular) වැඩ ප්‍රවාහ</p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                                        {/* Side Toggles */}
+                                        <div className="md:col-span-4 space-y-3">
+                                            <div className="glass-panel p-5 rounded-2xl space-y-4">
+                                                <span className="text-[9px] font-mono text-slate-400 uppercase">Process Config</span>
+                                                <div className="space-y-2">
+                                                    <button
+                                                        onClick={() => setWorkflow('linear')}
+                                                        className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
+                                                            workflow === 'linear'
+                                                                ? 'bg-tech text-slate-950 shadow-md'
+                                                                : 'bg-slate-900 text-slate-400 hover:text-slate-300'
+                                                        }`}
+                                                    >
+                                                        Linear (Step-by-step)
+                                                    </button>
+                                                    <button
+                                                        onClick={() => setWorkflow('agile')}
+                                                        className={`w-full py-2.5 px-3 rounded-xl text-xs font-bold transition-all ${
+                                                            workflow === 'agile'
+                                                                ? 'bg-brand text-slate-950 shadow-md'
+                                                                : 'bg-slate-900 text-slate-400 hover:text-slate-300'
+                                                        }`}
+                                                    >
+                                                        Circular (Agile Feedback)
+                                                    </button>
+                                                </div>
+
+                                                <div className="border-t border-slate-800 pt-3 text-xs">
+                                                    {workflow === 'linear' ? renderLang(
+                                                        "Linear processes run sequentially. Easy to manage, but vulnerable to unexpected disruptions.",
+                                                        "රේඛීය ක්‍රියාවලියක් පියවරෙන් පියවර ක්‍රියාත්මක වේ. කළමනාකරණය පහසු වුවත්, බාහිර බාධාවලට ඔරොත්තු දීම අපහසුය."
+                                                    ) : renderLang(
+                                                        "Circular structures keep repeating feedback loops. Highly adaptive but requires continuous alignment.",
+                                                        "චක්‍රීය ක්‍රමවේදය අඛණ්ඩ වැඩිදියුණු කිරීම් සහිත ප්‍රතිපෝෂණ මත ක්‍රියාත්මක වේ. වෙනස්වීම්වලට ඉතා ඉක්මනින් හැඩගැසිය හැක."
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Workflow Visual Canvas */}
+                                        <div className="md:col-span-8 glass-panel p-5 rounded-2xl min-h-[250px] flex flex-col justify-between">
+                                            <div>
+                                                <span className="text-[10px] font-mono text-slate-500 uppercase">Interactive Visual Flow / සජීවී ක්‍රියාවලිය</span>
+                                                
+                                                <div className="py-8 flex items-center justify-center min-h-[160px]">
+                                                    {workflow === 'linear' ? (
+                                                        <div className="flex items-center space-x-3 w-full max-w-md justify-between">
+                                                            <div className="flex flex-col items-center">
+                                                                <div className="w-8 h-8 rounded-full bg-tech text-slate-950 flex items-center justify-center text-xs font-bold font-mono">1</div>
+                                                                <span className="text-[9px] text-slate-400 mt-1 uppercase font-mono">Plan</span>
+                                                            </div>
+                                                            <div className="h-0.5 bg-slate-800 flex-grow"></div>
+                                                            <div className="flex flex-col items-center">
+                                                                <div className="w-8 h-8 rounded-full bg-slate-850 border border-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold font-mono">2</div>
+                                                                <span className="text-[9px] text-slate-400 mt-1 uppercase font-mono">Build</span>
+                                                            </div>
+                                                            <div className="h-0.5 bg-slate-800 flex-grow"></div>
+                                                            <div className="flex flex-col items-center">
+                                                                <div className="w-8 h-8 rounded-full bg-slate-850 border border-slate-700 text-slate-300 flex items-center justify-center text-xs font-bold font-mono">3</div>
+                                                                <span className="text-[9px] text-slate-400 mt-1 uppercase font-mono">Deploy</span>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="relative w-40 h-40 flex items-center justify-center">
+                                                            {/* SVG Circular arrows indicating loop */}
+                                                            <svg className="absolute inset-0 w-full h-full animate-spin [animation-duration:15s] text-brand/30" viewBox="0 0 100 100">
+                                                                <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="2" strokeDasharray="15 5" fill="none" />
+                                                            </svg>
+                                                            <div className="absolute text-center bg-slate-900 border border-slate-800 p-3 rounded-full w-28 h-28 flex flex-col items-center justify-center">
+                                                                <span className="text-xs font-bold text-white uppercase font-mono">Feedback</span>
+                                                                <span className="text-[8px] text-brand uppercase font-mono tracking-widest mt-0.5">Continuous</span>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="text-[10px] text-slate-500 font-mono text-center">
+                                                *Reflect on the Apex Retailers Case: Did retraining represent a feedback loop or a single linear checkpoint?
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* TAB 7: BREAKOUT ROOMS */}
+                            {activeTab === 7 && (
+                                <div className="space-y-6 max-w-5xl mx-auto">
+                                    <div className="border-b border-slate-800 pb-3">
+                                        <h2 className="text-xl font-bold text-white uppercase tracking-wider">Breakout Rooms: Discussion Starters</h2>
+                                        <p className="text-xs text-slate-400 font-sinhala italic mt-1">සාකච්ඡා කුටි: සිසුන් සඳහා ප්‍රධාන සංවාද මාතෘකා</p>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                        
+                                        {/* Discussion Prompts List */}
+                                        <div className="lg:col-span-7 space-y-4">
+                                            {[
+                                                {
+                                                    id: 1,
+                                                    topic: "Can a business succeed with a perfect marketing strategy if internal HR fails to retrain front-line teams?",
+                                                    topicSi: "අභ්‍යන්තර මානව සම්පත් නැවත පුහුණු කිරීම් අසාර්ථක වුවහොත්, විශිෂ්ටතම අලෙවිකරණ උපායමාර්ගයක් සහිත ව්‍යාපාරයකට සාර්ථක විය හැකිද?"
+                                                },
+                                                {
+                                                    id: 2,
+                                                    topic: "Why did Apex Retailers actively reject matching competitors in a cost war? What are the dangers of price matching?",
+                                                    topicSi: "ඇපෙක්ස් සමාගම සිය තරඟකරුවන් සමඟ මිල යුද්ධයකට යාම ප්‍රතික්ෂේප කළේ මන්ද? මිල අඩු කිරීමේ තරඟයක ඇති අනතුරු මොනවාද?"
+                                                },
+                                                {
+                                                    id: 3,
+                                                    topic: "Under what specific environment metrics (PESTLE) would focused differentiation outperform cost-leadership in developing markets?",
+                                                    topicSi: "දියුණු වෙමින් පවතින වෙළඳපලක, පිරිවැය නායකත්වයට වඩා විශේෂිත ප්‍රභේදනයක් (Focused Differentiation) සාර්ථක වීමට බලපාන සාධක මොනවාද?"
+                                                },
+                                                {
+                                                    id: 4,
+                                                    topic: "How does the strategic health ratio (CLV/CAC) guide digital startups in allocating their marketing and system engineering budgets?",
+                                                    topicSi: "ඩිජිටල් ව්‍යාපාර තම අලෙවිකරණ සහ පද්ධති ඉංජිනේරු අයවැය වෙන්කිරීමේදී CLV/CAC අනුපාතය උපයෝගී කරගන්නේ කෙසේද?"
+                                                },
+                                                {
+                                                    id: 5,
+                                                    topic: "Is centralized top-down decision making fully obsolete in volatile, technology-driven business segments?",
+                                                    topicSi: "ශීඝ්‍රයෙන් වෙනස් වන තාක්ෂණික ව්‍යාපාර පරිසරයක, මධ්‍යගත ඉහළ සිට පහළට සිදුවන තීරණ ගැනීම් මුළුමනින්ම අභාවයට ගොස් තිබේද?"
+                                                }
+                                            ].map((room, index) => (
+                                                <div key={room.id} className="glass-panel p-4 rounded-xl flex flex-col space-y-3">
+                                                    <div className="flex items-start justify-between gap-4">
+                                                        <div className="flex items-start space-x-3">
+                                                            <div className="w-6 h-6 rounded-md bg-brand/10 text-brand-light flex items-center justify-center font-bold text-xs shrink-0 font-mono">
+                                                                {room.id}
+                                                            </div>
+                                                            <div>
+                                                                <span className="text-[9px] font-mono text-slate-500 uppercase tracking-wider">Discussion Prompt / සංවාද මාතෘකාව</span>
+                                                                <div className="mt-1">
+                                                                    {renderLang(room.topic, room.topicSi)}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Interactive Poll Completion Checker Toggle */}
+                                                        <button
+                                                            onClick={() => {
+                                                                const updated = [...roomStatus];
+                                                                updated[index] = !updated[index];
+                                                                setRoomStatus(updated);
+                                                            }}
+                                                            className={`shrink-0 py-1.5 px-3 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all ${
+                                                                roomStatus[index]
+                                                                    ? 'bg-emerald-500 text-slate-950'
+                                                                    : 'bg-slate-800 text-slate-400 hover:text-slate-300'
+                                                            }`}
+                                                        >
+                                                            {roomStatus[index] ? 'Discussed ✓' : 'Mark Active'}
+                                                        </button>
+                                                    </div>
+
+                                                    <div className="pt-2 border-t border-slate-800/60 flex justify-end">
+                                                        <button
+                                                            onClick={() => getFacilitatorGuidance(room.id)}
+                                                            className="text-[10px] font-bold text-amber-400 hover:text-amber-300 transition uppercase flex items-center space-x-1 cursor-pointer"
+                                                        >
+                                                            <span>✨ Get Interactive Facilitator Notes</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {/* Dynamic Local Facilitator Guide Sidebar Panel */}
+                                        <div className="lg:col-span-5 space-y-4">
+                                            <div className="glass-panel p-5 rounded-2xl border border-slate-800 bg-slate-900/30 min-h-[300px] flex flex-col justify-between">
+                                                <div>
+                                                    <div className="flex items-center space-x-2 border-b border-slate-800 pb-3 mb-4">
+                                                        <IconSparkle />
+                                                        <div>
+                                                            <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider">⚡ Inbuilt Facilitator Advisor</h3>
+                                                            <p className="text-[10px] text-slate-400">Tactical discussion hooks & strategic takeaways instantly solved.</p>
+                                                        </div>
+                                                    </div>
+
+                                                    {generatingFacilitator ? (
+                                                        <div className="py-12 flex flex-col items-center justify-center space-y-3">
+                                                            <div className="w-8 h-8 rounded-full border-2 border-amber-500 border-t-transparent animate-spin"></div>
+                                                            <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">Analyzing Room Parameters...</span>
+                                                        </div>
+                                                    ) : facilitatorNotes ? (
+                                                        <div className="space-y-4">
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[9px] text-amber-400 font-mono uppercase font-bold">Discussion Hook 1 / සංවාද ආරම්භක ප්‍රශ්නය 1</span>
+                                                                <div className="mt-1">
+                                                                    {renderLang(facilitatorNotes.hook1_en, facilitatorNotes.hook1_si)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                                                                <span className="text-[9px] text-amber-400 font-mono uppercase font-bold">Discussion Hook 2 / සංවාද ආරම්භක ප්‍රශ්නය 2</span>
+                                                                <div className="mt-1">
+                                                                    {renderLang(facilitatorNotes.hook2_en, facilitatorNotes.hook2_si)}
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="bg-emerald-500/5 p-3 rounded-xl border border-emerald-500/20">
+                                                                <span className="text-[9px] text-brand-light font-mono uppercase font-bold">Strategic Takeaway / ප්‍රධාන උපායමාර්ගික පාඩම</span>
+                                                                <div className="mt-1">
+                                                                    {renderLang(facilitatorNotes.takeaway_en, facilitatorNotes.takeaway_si)}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div className="py-12 text-center text-xs text-slate-500 italic">
+                                                            Click "✨ Get Interactive Facilitator Notes" next to any breakout room to load real-time instructional debate advice.
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <div className="text-[10px] text-slate-500 font-mono text-center border-t border-slate-800/60 pt-3 mt-4">
+                                                    Prompt Active Room: {facilitatorRoomId ? `#${facilitatorRoomId}` : "None"}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            )}
+
+                        </div>
+                    </main>
+
+                </div>
+            );
+        }
+
+        // Initialize React Application
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
